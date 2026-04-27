@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent Guide Library</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --card: #ffffff;
+      --ink: #142033;
+      --muted: #657085;
+      --line: #dce2eb;
+      --red: #d0021b;
+      --red-soft: #fff1f3;
+      --blue: #1d5fa8;
+      --blue-soft: #e8f1fb;
+      --green: #0f6e56;
+      --green-soft: #e6f6ef;
+      --amber: #9f6500;
+      --amber-soft: #fff4df;
+      --purple: #5f3dc4;
+      --purple-soft: #f1ecff;
+      --shadow: 0 16px 38px rgba(20, 32, 51, .10);
+      --radius: 18px;
+      --font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(208, 2, 27, .10), transparent 34rem),
+        radial-gradient(circle at top right, rgba(29, 95, 168, .10), transparent 30rem),
+        var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      line-height: 1.55;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .shell {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: var(--red);
+      color: white;
+      display: grid;
+      place-items: center;
+      font-weight: 850;
+      font-size: 22px;
+      box-shadow: 0 10px 22px rgba(208, 2, 27, .22);
+      flex: 0 0 auto;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: -.02em;
+      line-height: 1.1;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .small-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255,255,255,.76);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+      backdrop-filter: blur(8px);
+    }
+
+    .hero {
+      background: rgba(255,255,255,.88);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      padding: 34px;
+      display: grid;
+      grid-template-columns: 1.25fr .75fr;
+      gap: 26px;
+      overflow: hidden;
+      position: relative;
+      margin-bottom: 22px;
+    }
+
+    .hero:after {
+      content: "";
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      right: -120px;
+      bottom: -135px;
+      background: rgba(208, 2, 27, .08);
+      pointer-events: none;
+    }
+
+    .hero h2 {
+      margin: 0 0 12px;
+      font-size: clamp(32px, 5vw, 56px);
+      line-height: .96;
+      letter-spacing: -.06em;
+      max-width: 760px;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 690px;
+    }
+
+    .hero-panel {
+      border: 1px solid var(--line);
+      background: #fbfcfe;
+      border-radius: 20px;
+      padding: 18px;
+      align-self: stretch;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-panel h3 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+    }
+
+    .quick-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .quick-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+      color: #344157;
+    }
+
+    .quick-row:last-child { border-bottom: 0; }
+
+    .quick-row strong {
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      margin: 20px 0 18px;
+    }
+
+    .search {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: 0 6px 18px rgba(20, 32, 51, .04);
+    }
+
+    .search span { color: var(--muted); }
+
+    .search input {
+      width: 100%;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      font: inherit;
+      color: var(--ink);
+      font-size: 14px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    button.filter {
+      border: 1px solid var(--line);
+      background: white;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 10px 13px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 750;
+      transition: .15s ease;
+    }
+
+    button.filter:hover,
+    button.filter.active {
+      border-color: var(--red);
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 22px 0 12px;
+    }
+
+    .section-title h3 {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .count {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 0 10px 28px rgba(20, 32, 51, .06);
+      padding: 18px;
+      min-height: 230px;
+      display: flex;
+      flex-direction: column;
+      transition: .18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(208, 2, 27, .35);
+      box-shadow: 0 16px 34px rgba(20, 32, 51, .10);
+    }
+
+    .card:before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 4px;
+      background: var(--red);
+    }
+
+    .card.routing:before { background: var(--blue); }
+    .card.qa:before { background: #f97316; }
+    .card.verizon:before { background: var(--red); }
+    .card.equipment:before { background: var(--green); }
+    .card.project:before { background: var(--purple); }
+
+    .icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 12px;
+      font-size: 20px;
+      background: var(--red-soft);
+    }
+
+    .routing .icon { background: var(--blue-soft); }
+    .qa .icon { background: var(--amber-soft); }
+    .verizon .icon { background: var(--red-soft); }
+    .equipment .icon { background: var(--green-soft); }
+    .project .icon { background: var(--purple-soft); }
+
+    .card h4 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      letter-spacing: -.03em;
+      line-height: 1.15;
+    }
+
+    .card p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 13px;
+      flex: 1;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 0 0 14px;
+    }
+
+    .tag {
+      border: 1px solid var(--line);
+      background: #fafbfc;
+      color: var(--muted);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    .open-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 13px;
+      background: var(--ink);
+      color: white;
+      font-weight: 800;
+      font-size: 13px;
+      transition: .15s ease;
+    }
+
+    .open-link:hover { background: var(--red); }
+
+    .empty {
+      display: none;
+      padding: 32px;
+      text-align: center;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      color: var(--muted);
+    }
+
+    .notes {
+      margin-top: 26px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .note-card {
+      background: rgba(255,255,255,.80);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .note-card h4 {
+      margin: 0 0 8px;
+      font-size: 14px;
+    }
+
+    .note-card p, .note-card li {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .note-card p { margin: 0; }
+    .note-card ul { margin: 8px 0 0; padding-left: 18px; }
+
+    footer {
+      margin-top: 26px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    @media (max-width: 980px) {
+      .hero { grid-template-columns: 1fr; padding: 26px; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .notes { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      header { align-items: flex-start; flex-direction: column; }
+      .hero h2 { font-size: 34px; }
+      .toolbar { grid-template-columns: 1fr; }
+      .filters { justify-content: flex-start; }
+      .grid { grid-template-columns: 1fr; }
+      .small-pill { font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="brand-mark">F</div>
+        <div>
+          <h1>Agent Guide Library</h1>
+          <p>GitHub Pages hub for QA, routing, Verizon, and equipment guides</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="small-pill">Static HTML</span>
+        <span class="small-pill">GitHub Pages Ready</span>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <h2>One landing page for every guide.</h2>
+        <p>Use this index as the homepage of your GitHub Pages site. Upload this file with the linked guide files in the same repository folder, then open the published Pages URL.</p>
+      </div>
+      <aside class="hero-panel">
+        <h3>Included pages</h3>
+        <div class="quick-list">
+          <div class="quick-row"><span>Agent-facing guides</span><strong>4 pages</strong></div>
+          <div class="quick-row"><span>Project/reference file</span><strong>1 txt</strong></div>
+          <div class="quick-row"><span>Homepage</span><strong>index.html</strong></div>
+          <div class="quick-row"><span>Folder setup</span><strong>root upload</strong></div>
+        </div>
+      </aside>
+    </section>
+
+    <div class="toolbar">
+      <label class="search" aria-label="Search guides">
+        <span>⌕</span>
+        <input id="searchInput" type="search" placeholder="Search guides by title, keyword, or category..." oninput="applyFilters()" />
+      </label>
+      <div class="filters" aria-label="Guide filters">
+        <button class="filter active" data-filter="all" onclick="setFilter('all')">All</button>
+        <button class="filter" data-filter="equipment" onclick="setFilter('equipment')">Equipment</button>
+        <button class="filter" data-filter="routing" onclick="setFilter('routing')">Routing</button>
+        <button class="filter" data-filter="qa" onclick="setFilter('qa')">QA</button>
+        <button class="filter" data-filter="verizon" onclick="setFilter('verizon')">Verizon</button>
+        <button class="filter" data-filter="project" onclick="setFilter('project')">Project File</button>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <h3>Guide Pages</h3>
+      <div class="count" id="resultCount">5 items</div>
+    </div>
+
+    <section class="grid" id="guideGrid">
+      <article class="card equipment" data-category="equipment" data-keywords="equipment return qr code return mailer ups unreturned equipment fee dispute dpi simpl hub agent guide">
+        <div class="icon">📦</div>
+        <h4>Equipment Return Agent Guide</h4>
+        <p>Interactive guide for QR code returns, return mailers, return status, fees, disputes, and chat/call channel notes.</p>
+        <div class="tags"><span class="tag">Equipment</span><span class="tag">Chat + Call</span><span class="tag">Agent Guide</span></div>
+        <a class="open-link" href="equipment-return.html">Open Guide →</a>
+      </article>
+
+      <article class="card qa" data-category="qa" data-keywords="zt sqv qa handbook callout audit decision tree severity sanctions class a b c d">
+        <div class="icon">🧭</div>
+        <h4>ZT/SQV QA Handbook</h4>
+        <p>Interactive QA reference with decision tree, scenario lookup, severity/sanction mapping, and callout guardrails.</p>
+        <div class="tags"><span class="tag">QA</span><span class="tag">ZT/SQV</span><span class="tag">Decision Tree</span></div>
+        <a class="open-link" href="zt-sqv-handbook.html">Open Handbook →</a>
+      </article>
+
+      <article class="card verizon" data-category="verizon" data-keywords="verizon frontier agent guide mobile home discount 6 months on us referral forward sales fixed wireless">
+        <div class="icon">📱</div>
+        <h4>Verizon Agent Guide</h4>
+        <p>Frontier + Verizon product, offer, eligibility, referral, and channel-specific guidance for agents.</p>
+        <div class="tags"><span class="tag">Verizon</span><span class="tag">Offers</span><span class="tag">Referral</span></div>
+        <a class="open-link" href="verizon-agent-guide.html">Open Guide →</a>
+      </article>
+
+      <article class="card routing" data-category="routing" data-keywords="chat routing guide collections loyalty payment arrangement kore queue transfer referral chat only account services billing">
+        <div class="icon">🔀</div>
+        <h4>Chat Routing Guide</h4>
+        <p>Chat-only decision guide for in-lane handling, Kore chat queues, Collections, Loyalty referral, and no-transfer scenarios.</p>
+        <div class="tags"><span class="tag">Routing</span><span class="tag">Chat Only</span><span class="tag">Collections</span></div>
+        <a class="open-link" href="chat-routing-guide.html">Open Guide →</a>
+      </article>
+
+      <article class="card project" data-category="project equipment" data-keywords="equipment return project file prompt reference machine readable rules qr mailer fee dispute">
+        <div class="icon">📄</div>
+        <h4>Equipment Return Project File</h4>
+        <p>Prompt/reference file for consistent equipment return, fee dispute, status, QR code, and return mailer guidance.</p>
+        <div class="tags"><span class="tag">Project File</span><span class="tag">TXT</span><span class="tag">Reference</span></div>
+        <a class="open-link" href="equipment-return-project-file.txt">Open File →</a>
+      </article>
+    </section>
+
+    <div class="empty" id="emptyState">No matching guides found. Try a different search or filter.</div>
+
+    <section class="notes">
+      <div class="note-card">
+        <h4>GitHub upload setup</h4>
+        <ul>
+          <li>Upload <strong>index.html</strong> and all linked files to the same repository folder.</li>
+          <li>For the simplest setup, keep everything in the repository root.</li>
+          <li>Enable GitHub Pages from <strong>Settings → Pages</strong>, then choose the branch and root folder.</li>
+        </ul>
+      </div>
+      <div class="note-card">
+        <h4>File naming rule</h4>
+        <p>Use simple lowercase file names with hyphens. Avoid spaces, parentheses, and long system-generated names so GitHub links stay clean.</p>
+      </div>
+    </section>
+
+    <footer>
+      Agent Guide Library · Static homepage for GitHub Pages
+    </footer>
+  </div>
+
+  <script>
+    let activeFilter = 'all';
+
+    function setFilter(filter) {
+      activeFilter = filter;
+      document.querySelectorAll('.filter').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === filter);
+      });
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const cards = Array.from(document.querySelectorAll('.card'));
+      let visible = 0;
+
+      cards.forEach(card => {
+        const categories = card.dataset.category.toLowerCase().split(/\s+/);
+        const haystack = [
+          card.innerText,
+          card.dataset.keywords,
+          card.dataset.category
+        ].join(' ').toLowerCase();
+
+        const filterMatch = activeFilter === 'all' || categories.includes(activeFilter);
+        const searchMatch = !q || haystack.includes(q);
+        const show = filterMatch && searchMatch;
+
+        card.style.display = show ? 'flex' : 'none';
+        if (show) visible++;
+      });
+
+      document.getElementById('resultCount').textContent = visible + (visible === 1 ? ' item' : ' items');
+      document.getElementById('emptyState').style.display = visible ? 'none' : 'block';
+    }
+  </script>
+</body>
+</html>

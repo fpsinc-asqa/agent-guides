@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Equipment Return Agent Guide</title>
+<style>
+  :root {
+    --red:#d0021b;
+    --red-soft:#fff1f2;
+    --ink:#172033;
+    --muted:#647084;
+    --line:#dde2ea;
+    --bg:#f6f7f9;
+    --card:#ffffff;
+    --blue:#1d5fa8;
+    --blue-soft:#e8f1fb;
+    --green:#0f6e56;
+    --green-soft:#e6f6ef;
+    --amber:#a66400;
+    --amber-soft:#fff4df;
+    --purple:#6c3fc5;
+    --purple-soft:#f1ecff;
+    --shadow:0 12px 30px rgba(23,32,51,.08);
+    --radius:16px;
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    font-size:14px;
+    line-height:1.55;
+  }
+  .topbar {
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:rgba(23,32,51,.96);
+    color:white;
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(255,255,255,.08);
+  }
+  .topbar-inner {
+    max-width:1180px;
+    margin:0 auto;
+    padding:14px 20px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    justify-content:space-between;
+  }
+  .brand { display:flex; align-items:center; gap:12px; min-width:0; }
+  .logo {
+    width:34px; height:34px;
+    border-radius:9px;
+    background:var(--red);
+    display:grid; place-items:center;
+    font-weight:800;
+    font-size:20px;
+    flex:0 0 auto;
+  }
+  .brand-title { font-weight:750; letter-spacing:.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .brand-sub { color:#aeb8c8; font-size:12px; margin-top:1px; }
+  .badge {
+    padding:5px 10px;
+    border:1px solid rgba(255,255,255,.16);
+    border-radius:999px;
+    color:#f4f6fa;
+    font-size:11px;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    white-space:nowrap;
+  }
+  .control-row {
+    max-width:1180px;
+    margin:0 auto;
+    padding:10px 20px 14px;
+    display:grid;
+    grid-template-columns: 1fr auto;
+    gap:12px;
+    align-items:center;
+  }
+  .tabs {
+    display:flex;
+    gap:6px;
+    overflow:auto;
+    scrollbar-width:none;
+  }
+  .tabs::-webkit-scrollbar { display:none; }
+  button {
+    font:inherit;
+  }
+  .tab {
+    border:1px solid rgba(255,255,255,.12);
+    background:rgba(255,255,255,.07);
+    color:#dce4ee;
+    border-radius:999px;
+    padding:8px 13px;
+    white-space:nowrap;
+    cursor:pointer;
+    transition:.15s ease;
+    font-size:13px;
+  }
+  .tab:hover { background:rgba(255,255,255,.12); color:white; }
+  .tab.active { background:white; color:var(--ink); border-color:white; }
+  .channel-toggle {
+    display:flex;
+    gap:4px;
+    padding:4px;
+    border-radius:999px;
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.12);
+  }
+  .channel-btn {
+    border:0;
+    background:transparent;
+    color:#cbd5e3;
+    border-radius:999px;
+    padding:7px 11px;
+    cursor:pointer;
+    font-size:12px;
+    white-space:nowrap;
+  }
+  .channel-btn.active {
+    background:var(--red);
+    color:white;
+  }
+  main {
+    max-width:1180px;
+    margin:0 auto;
+    padding:22px 20px 60px;
+  }
+  .hero {
+    display:grid;
+    grid-template-columns: 1.2fr .8fr;
+    gap:18px;
+    margin-bottom:18px;
+  }
+  .hero-card, .panel, .card {
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+  }
+  .hero-card { padding:22px; }
+  .hero h1 { margin:0 0 8px; font-size:28px; line-height:1.15; letter-spacing:-.03em; }
+  .hero p { margin:0; color:var(--muted); max-width:780px; }
+  .quick-stats {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  .stat {
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:14px;
+  }
+  .stat strong { display:block; font-size:20px; letter-spacing:-.02em; }
+  .stat span { display:block; color:var(--muted); font-size:12px; margin-top:2px; }
+  .notice {
+    margin:0 0 18px;
+    padding:12px 14px;
+    border-radius:14px;
+    border:1px solid var(--line);
+    background:white;
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+  }
+  .notice .dot { width:10px; height:10px; border-radius:50%; margin-top:6px; flex:0 0 auto; background:var(--red); }
+  .notice.chat .dot { background:var(--green); }
+  .notice.call .dot { background:var(--blue); }
+  .panel { display:none; padding:20px; }
+  .panel.active { display:block; }
+  .section-head { margin-bottom:16px; }
+  .section-head h2 { margin:0 0 4px; font-size:22px; letter-spacing:-.02em; }
+  .section-head p { margin:0; color:var(--muted); }
+  .grid { display:grid; gap:14px; }
+  .grid.two { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .grid.three { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .card { padding:16px; box-shadow:none; }
+  .card h3 { margin:0 0 8px; font-size:15px; }
+  .card p { margin:0 0 9px; color:#39465a; }
+  .card p:last-child { margin-bottom:0; }
+  ul, ol { margin:8px 0 0; padding-left:20px; }
+  li { margin:4px 0; }
+  .step {
+    display:grid;
+    grid-template-columns:34px 1fr;
+    gap:12px;
+    padding:14px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .step:last-child { border-bottom:0; padding-bottom:0; }
+  .num {
+    width:34px; height:34px;
+    border-radius:12px;
+    background:var(--ink);
+    color:white;
+    display:grid; place-items:center;
+    font-weight:800;
+  }
+  .step h3 { margin:0 0 5px; font-size:15px; }
+  .step p { margin:0; color:#39465a; }
+  .path {
+    display:block;
+    margin:8px 0;
+    padding:9px 11px;
+    border:1px solid var(--line);
+    background:#f9fafb;
+    border-radius:10px;
+    font-family:"SF Mono", Consolas, monospace;
+    font-size:12px;
+    color:#233044;
+    line-height:1.55;
+  }
+  .pill-row { display:flex; flex-wrap:wrap; gap:6px; margin:9px 0; }
+  .pill {
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    border-radius:999px;
+    padding:4px 9px;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:.02em;
+    border:1px solid var(--line);
+    background:#f9fafb;
+    color:#536176;
+  }
+  .pill.red { background:var(--red-soft); color:var(--red); border-color:#ffd2d7; }
+  .pill.green { background:var(--green-soft); color:var(--green); border-color:#bee6d2; }
+  .pill.blue { background:var(--blue-soft); color:var(--blue); border-color:#bfd8f2; }
+  .pill.amber { background:var(--amber-soft); color:var(--amber); border-color:#ffdca2; }
+  .pill.purple { background:var(--purple-soft); color:var(--purple); border-color:#d8cafc; }
+  .callout {
+    border-radius:14px;
+    padding:12px 14px;
+    border:1px solid var(--line);
+    background:#f9fafb;
+    margin:12px 0;
+  }
+  .callout strong { color:var(--ink); }
+  .callout.warn { background:var(--amber-soft); border-color:#ffdca2; }
+  .callout.danger { background:var(--red-soft); border-color:#ffd2d7; }
+  .callout.good { background:var(--green-soft); border-color:#bee6d2; }
+  .callout.info { background:var(--blue-soft); border-color:#bfd8f2; }
+  .channel-note {
+    margin-top:10px;
+    border-radius:14px;
+    border:1px solid var(--line);
+    overflow:hidden;
+    background:white;
+  }
+  .channel-note .label {
+    padding:8px 12px;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    font-weight:800;
+  }
+  .channel-note .body { padding:11px 12px; color:#334156; }
+  .channel-note.chat .label { background:var(--green-soft); color:var(--green); }
+  .channel-note.call .label { background:var(--blue-soft); color:var(--blue); }
+  body.view-chat .channel-note.call { display:none; }
+  body.view-call .channel-note.chat { display:none; }
+  body.view-all .channel-note { display:block; }
+  .script {
+    background:#fffaf0;
+    border:1px solid #ffdf9e;
+    border-left:4px solid var(--amber);
+    border-radius:14px;
+    padding:12px 14px;
+    color:#4d3200;
+    margin:10px 0;
+  }
+  .script .title { font-weight:800; font-size:12px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:5px; color:#7a4b00; }
+  .mini-table { width:100%; border-collapse:collapse; font-size:13px; overflow:hidden; border-radius:12px; }
+  .mini-table th, .mini-table td { padding:10px 11px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+  .mini-table th { background:#f3f5f8; color:#46546a; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+  .mini-table tr:last-child td { border-bottom:0; }
+  .decision {
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:10px;
+    margin:12px 0;
+  }
+  .decision .box {
+    padding:14px;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:white;
+  }
+  .decision .box h3 { margin:0 0 7px; }
+  .footer-note { color:var(--muted); font-size:12px; margin-top:16px; }
+  @media (max-width: 880px) {
+    .hero { grid-template-columns:1fr; }
+    .grid.two, .grid.three, .decision { grid-template-columns:1fr; }
+    .control-row { grid-template-columns:1fr; }
+    .channel-toggle { justify-self:start; }
+  }
+  @media print {
+    .topbar { position:static; }
+    .panel { display:block !important; page-break-inside:avoid; margin-bottom:20px; }
+    .hero, .notice { page-break-inside:avoid; }
+    .tab, .channel-toggle { display:none; }
+    body { background:white; }
+    .card, .panel, .hero-card, .stat { box-shadow:none; }
+  }
+</style>
+</head>
+<body class="view-all">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="logo">F</div>
+        <div>
+          <div class="brand-title">Equipment Return — Agent Guide</div>
+          <div class="brand-sub">QR Code • Return Mailer • Return Status • Fees • Disputes</div>
+        </div>
+      </div>
+      <div class="badge">Internal Reference</div>
+    </div>
+    <div class="control-row">
+      <nav class="tabs" aria-label="Guide tabs">
+        <button class="tab active" data-tab="overview">Overview</button>
+        <button class="tab" data-tab="identify">1 Identify</button>
+        <button class="tab" data-tab="qr">2 QR Code</button>
+        <button class="tab" data-tab="mailer">3 Return Mailer</button>
+        <button class="tab" data-tab="status">4 Status</button>
+        <button class="tab" data-tab="billing">5 Billing & Fees</button>
+        <button class="tab" data-tab="disputes">6 Disputes</button>
+        <button class="tab" data-tab="scripts">Scripts</button>
+        <button class="tab" data-tab="quickref">Quick Ref</button>
+      </nav>
+      <div class="channel-toggle" aria-label="Channel view">
+        <button class="channel-btn active" data-channel="all">All</button>
+        <button class="channel-btn" data-channel="chat">💬 Chat</button>
+        <button class="channel-btn" data-channel="call">📞 Call</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-card">
+        <h1>Return equipment correctly. Avoid wrong fees, wrong mailers, and wrong expectations.</h1>
+        <p>Use this guide when a customer needs to return Frontier-leased equipment, did not receive a QR code, needs a return mailer, asks for return status, or questions an unreturned equipment fee.</p>
+      </div>
+      <div class="quick-stats">
+        <div class="stat"><strong>30 days</strong><span>Standard return window after order processing</span></div>
+        <div class="stat"><strong>45 days</strong><span>Fee billing trigger for unreturned equipment</span></div>
+        <div class="stat"><strong>5–7 bus. days</strong><span>Return mailer delivery expectation</span></div>
+        <div class="stat"><strong>Supervisor/OOTP</strong><span>Manual check-in ownership only</span></div>
+      </div>
+    </section>
+
+    <div class="notice" id="modeNotice"><span class="dot"></span><div><strong>All-channel view.</strong> Both chat and call notes are visible. Use the toggle above to focus the guide for one channel.</div></div>
+
+    <section class="panel active" id="overview">
+      <div class="section-head">
+        <h2>Overview</h2>
+        <p>The clean decision model for equipment return contacts.</p>
+      </div>
+      <div class="decision">
+        <div class="box">
+          <h3>1. What equipment?</h3>
+          <p>Confirm whether it is Frontier-leased equipment or CPE/customer-purchased equipment. Do not run CPE through this flow.</p>
+        </div>
+        <div class="box">
+          <h3>2. What return path?</h3>
+          <p>Default path is QR code to The UPS Store. Return mailer is alternate/opt-out or when process requires it.</p>
+        </div>
+        <div class="box">
+          <h3>3. What status?</h3>
+          <p>Check Hub/DPI/SIMPL/UPS status before promising credit, manual review, or billing correction.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Process at a glance</h3>
+        <div class="step"><div class="num">1</div><div><h3>Review account and order</h3><p>Use Hub first when available; use DPI when Hub is unavailable.</p></div></div>
+        <div class="step"><div class="num">2</div><div><h3>Verify the order reached Assignment</h3><p>QR code is expected only after the order reaches Assignment stage. Held orders need investigation first.</p></div></div>
+        <div class="step"><div class="num">3</div><div><h3>Confirm returnable equipment</h3><p>Match model/serial and check exceptions, especially DVR/STB no-return rules.</p></div></div>
+        <div class="step"><div class="num">4</div><div><h3>Use QR or mailer path</h3><p>QR code is fastest; mailer requires status check and duplicate-request guardrails.</p></div></div>
+        <div class="step"><div class="num">5</div><div><h3>Set billing expectations</h3><p>Explain return window, fee timing, credit timing, and what the customer needs to do next.</p></div></div>
+      </div>
+      <div class="callout warn"><strong>Key guardrail:</strong> Do not promise charge removal until return status supports it. The right sequence is: confirm fee → verify return status → identify return method → check tracking/system status → apply the correct resolution or escalation.</div>
+    </section>
+
+    <section class="panel" id="identify">
+      <div class="section-head">
+        <h2>1. Identify Equipment</h2>
+        <p>Start by confirming whether the equipment should actually be returned.</p>
+      </div>
+      <div class="grid two">
+        <div class="card">
+          <h3>Review recent orders</h3>
+          <span class="path">Hub → Interactions tab → Service Order History → Recent Order → DPI thin client → Service & Equipment Information → review S&Es removed</span>
+          <span class="path">DPI → SO Maint Tab → Recent Order → Service & Equipment Information → review S&Es removed</span>
+          <p>Use the order details to identify what was removed, swapped, or disconnected.</p>
+        </div>
+        <div class="card">
+          <h3>Classify equipment</h3>
+          <table class="mini-table">
+            <tr><th>Type</th><th>Action</th></tr>
+            <tr><td>Frontier leased equipment</td><td>Continue this guide: router, extender, ONT, eligible Wi-Fi equipment, SmartVoice device, etc.</td></tr>
+            <tr><td>CPE/customer-purchased</td><td>Use the CPE resource/process instead. Examples: Nest products, phones, tablets, computers.</td></tr>
+            <tr><td>DVR/STB</td><td>Check the exception. As of 08/22/2021, DVRs/STBs are not required to be returned.</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="callout danger"><strong>Do not skip the exception:</strong> If the equipment is a DVR or STB that no longer needs to be returned, tell the customer they may recycle it. Do not send return mailers or force a UPS return for equipment no longer accepted.</div>
+      <div class="channel-note chat"><div class="label">Chat note</div><div class="body">Write the confirmation plainly in chat: “I’m checking the equipment tied to the order so I can confirm what needs to be returned and what does not.”</div></div>
+      <div class="channel-note call"><div class="label">Call note</div><div class="body">Verbally confirm the device type and serial/model details when available, then recap what must be returned.</div></div>
+    </section>
+
+    <section class="panel" id="qr">
+      <div class="section-head">
+        <h2>2. QR Code Return</h2>
+        <p>The default and preferred return method for Frontier-leased equipment.</p>
+      </div>
+      <div class="grid two">
+        <div class="card">
+          <h3>Explain the QR process</h3>
+          <ul>
+            <li>QR code is sent by email/SMS after the order reaches Assignment.</li>
+            <li>Customer takes equipment and QR code to <strong>The UPS Store</strong>.</li>
+            <li>UPS boxes and ships the equipment back to Frontier at no cost.</li>
+            <li>All Frontier-supplied cables and power cords should be returned.</li>
+          </ul>
+          <div class="script"><div class="title">Suggested wording</div>The QR code is the quickest return option. You can bring the equipment and QR code to The UPS Store, and they’ll box and ship it back for you.</div>
+        </div>
+        <div class="card">
+          <h3>Resend QR code</h3>
+          <span class="path">Hub → Add Task → Send/Resend Communications → Resend UPS Store Info → Submit</span>
+          <p>The system sends the QR code using the customer’s preferred contact information on file.</p>
+          <h3>Mailer customer now wants QR</h3>
+          <span class="path">Hub → Add Task → Send/Resend Communications → Send UPS Store Info → Submit</span>
+          <p>If the customer had a mailer and now wants the QR code, use the send UPS Store info option.</p>
+        </div>
+      </div>
+      <div class="callout info"><strong>UPS issue:</strong> If the customer has trouble using the QR code at The UPS Store, provide the RMA number when available so UPS can use it for lookup.</div>
+      <div class="channel-note chat"><div class="label">Chat note</div><div class="body">Confirm in writing that the QR code was sent. Do not say “transferred.” Use “I sent/resubmitted the UPS Store return information to the contact method on file.”</div></div>
+      <div class="channel-note call"><div class="label">Call note</div><div class="body">Ask whether the customer can access the email/text. If they cannot, resend and confirm the contact method on file.</div></div>
+    </section>
+
+    <section class="panel" id="mailer">
+      <div class="section-head">
+        <h2>3. Return Mailer</h2>
+        <p>Use when the customer opted out of QR, needs a mailer, or cannot complete the QR path.</p>
+      </div>
+      <div class="callout warn"><strong>Cleaner rule:</strong> Do not make Hub sound like the main mailer creation path. Search for an existing dropship order first, then use SIMPL for a new return mailer when applicable. Use Hub Broadband Equipment Form when the subscriber is not found in SIMPL/TRIAD.</div>
+      <div class="grid two">
+        <div class="card">
+          <h3>Check for existing mailer</h3>
+          <span class="path">SIMPL → Dropship Orders → Search → review order items and UPS tracking</span>
+          <ul>
+            <li>Confirm if a return kit has already been sent.</li>
+            <li>Confirm correct shipping address.</li>
+            <li>Give UPS tracking number and expected delivery date when available.</li>
+            <li>Mailer delivery expectation: <strong>5–7 business days</strong>.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Send new return mailer</h3>
+          <span class="path">SIMPL → Phone Number → Dropship Orders → New Order → Return → Select Equipment → Enter alternate address if applicable → Submit</span>
+          <ul>
+            <li>Must be at least <strong>48 hours</strong> between duplicate mailer orders.</li>
+            <li>Verify the correct shipping address before submitting.</li>
+            <li>Send instructions and expectations after submission.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px;">
+        <h3>If subscriber is not found in SIMPL/TRIAD</h3>
+        <p>Submit the Hub Add Task / Broadband Equipment Form and include:</p>
+        <div class="pill-row">
+          <span class="pill">BTN</span><span class="pill">Customer name</span><span class="pill">Equipment required</span><span class="pill">Shipping address</span><span class="pill">Email address</span><span class="pill">Best contact number</span><span class="pill">5–7 business day expectation</span>
+        </div>
+      </div>
+      <div class="channel-note chat"><div class="label">Chat note</div><div class="body">Confirm the mailing address in writing before submitting. Give the customer the expected delivery window and any order/tracking number available.</div></div>
+      <div class="channel-note call"><div class="label">Call note</div><div class="body">Verbally verify the full mailing address and recap the delivery window before ending the call.</div></div>
+    </section>
+
+    <section class="panel" id="status">
+      <div class="section-head">
+        <h2>4. Return Status</h2>
+        <p>Check return status before deciding whether the customer needs a resend, mailer, fee explanation, or escalation.</p>
+      </div>
+      <div class="grid two">
+        <div class="card">
+          <h3>Hub return status path</h3>
+          <span class="path">Hub → Add Task → Dropship Order History → Click 30 Days → Review Status of Return → click arrow for details</span>
+          <p>Use this to review return status, tracking number, return label details, and current return progress.</p>
+        </div>
+        <div class="card">
+          <h3>DPI returnable equipment</h3>
+          <span class="path">DPI → Sub Inq → More Options → Returnable Equipment</span>
+          <ul>
+            <li>Returned On date</li>
+            <li>Due date</li>
+            <li>Unreturned fee applied date</li>
+            <li>Credit date</li>
+            <li>Tracking information when available</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>SIMPL status</h3>
+          <span class="path">SIMPL → Phone Number → Device ID → Returned Field</span>
+          <table class="mini-table">
+            <tr><th>Status</th><th>Meaning</th></tr>
+            <tr><td>Provisioned</td><td>Active on account at service location.</td></tr>
+            <tr><td>Pending Return</td><td>Frontier is expecting equipment to be returned.</td></tr>
+            <tr><td>Stock Shelved</td><td>Equipment has returned to inventory.</td></tr>
+          </table>
+        </div>
+        <div class="card">
+          <h3>UPS status meanings</h3>
+          <table class="mini-table">
+            <tr><th>UPS status</th><th>Agent explanation</th></tr>
+            <tr><td>Label created</td><td>UPS does not show that equipment was sent yet.</td></tr>
+            <tr><td>Shipped</td><td>Equipment is in transit to Frontier.</td></tr>
+            <tr><td>Delivered</td><td>UPS shows delivery; check DPI/SIMPL to confirm account update.</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="callout warn"><strong>System mismatch warning:</strong> DPI and SIMPL may not always match. DPI reflects billing status; SIMPL reflects provisioning/inventory status. Do not rely on one system only when the customer is disputing a charge.</div>
+    </section>
+
+    <section class="panel" id="billing">
+      <div class="section-head">
+        <h2>5. Billing & Fees</h2>
+        <p>Set clear expectations without overpromising credits.</p>
+      </div>
+      <div class="grid two">
+        <div class="card">
+          <h3>Fee timing</h3>
+          <div class="step"><div class="num">0</div><div><h3>Order submitted</h3><p>Pending equipment charges may be placed in the system.</p></div></div>
+          <div class="step"><div class="num">30</div><div><h3>Return deadline</h3><p>Customer should return equipment within 30 days of order processing/post date.</p></div></div>
+          <div class="step"><div class="num">45</div><div><h3>Fee billed</h3><p>DPI applies unreturned equipment fees if the return is not reflected.</p></div></div>
+        </div>
+        <div class="card">
+          <h3>Billing scenarios</h3>
+          <table class="mini-table">
+            <tr><th>Scenario</th><th>Expectation</th></tr>
+            <tr><td>Returned before billing</td><td>No unreturned equipment charge should appear.</td></tr>
+            <tr><td>Returned after 45 days but before cycle bills</td><td>Charge and credit may appear on the same bill.</td></tr>
+            <tr><td>Returned after billed</td><td>Credit appears after return is received/posted.</td></tr>
+            <tr><td>Non-pay disconnect</td><td>Equipment fees may apply immediately upon disconnect; return is needed for reversal.</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px;">
+        <h3>Fee amount guardrail</h3>
+        <p>Use the policy and account tools to verify the exact fee before quoting. Common fee examples include routers, extenders, eero devices, TP-Link/advanced Wi-Fi equipment, Ultrafast Wi-Fi 6E equipment, Frontier Internet Backup, Unbreakable Wi-Fi device, and SmartVoice equipment. Amounts vary by equipment type and customer segment.</p>
+        <div class="callout info"><strong>Safe wording:</strong> “I’m going to verify the exact equipment and fee shown on the account before quoting the amount, because the charge depends on the device type.”</div>
+      </div>
+    </section>
+
+    <section class="panel" id="disputes">
+      <div class="section-head">
+        <h2>6. Disputes & Manual Check-In</h2>
+        <p>Use evidence first: fee exists, equipment status, return method, UPS tracking, and system status.</p>
+      </div>
+      <div class="grid two">
+        <div class="card">
+          <h3>Before escalating</h3>
+          <ul>
+            <li>Confirm the fee actually exists on the bill/account.</li>
+            <li>Check DPI Returnable Equipment.</li>
+            <li>Check Hub dropship/return status.</li>
+            <li>Check SIMPL status.</li>
+            <li>Check UPS tracking if available.</li>
+            <li>Document exact dates, names, locations, and tracking.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Required documentation</h3>
+          <ul>
+            <li>Reason for manual check-in request</li>
+            <li>Date equipment was mailed/dropped off/picked up</li>
+            <li>UPS tracking number if applicable</li>
+            <li>If tech pickup: employee name and reason</li>
+            <li>If dropped off: employee name/location if applicable</li>
+            <li>Current fee/credit status</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout danger"><strong>Manual check-in is not a regular-agent action.</strong> Use “manual check-in / Return Equipment option” language. Do not tell agents to “flag returned” as a normal step. Supervisors/OOTP handle approved manual check-in.</div>
+      <div class="card">
+        <h3>Dispute scenario map</h3>
+        <table class="mini-table">
+          <tr><th>Scenario</th><th>Action</th></tr>
+          <tr><td>Lost in shipping</td><td>Use UPS tracking, document claim/details, escalate with evidence.</td></tr>
+          <tr><td>Lost at Frontier</td><td>If UPS shows delivered but DPI not updated, prepare manual check-in request.</td></tr>
+          <tr><td>Device still in use</td><td>Determine whether the customer is keeping the device and still paying lease fee; follow approved correction path.</td></tr>
+          <tr><td>Tech swap/pickup</td><td>Document tech pickup details and escalate for supervisor/OOTP review.</td></tr>
+          <tr><td>Customer needs more time</td><td>Do not manually check in. Explain fee/credit timing and return options.</td></tr>
+        </table>
+      </div>
+      <div class="channel-note chat"><div class="label">Chat note</div><div class="body">Provide ticket/escalation details in the transcript when applicable. Use “I’m escalating this for manual review” rather than transfer language unless the chat process specifically supports a transfer.</div></div>
+      <div class="channel-note call"><div class="label">Call note</div><div class="body">Follow the applicable call escalation/transfer process when supervisor/Tier support is needed, and recap what was submitted before ending the call.</div></div>
+    </section>
+
+    <section class="panel" id="scripts">
+      <div class="section-head">
+        <h2>Words That Work</h2>
+        <p>Short, chat-friendly scripting that still works for calls when spoken naturally.</p>
+      </div>
+      <div class="grid two">
+        <div class="card">
+          <h3>Personalized openings</h3>
+          <div class="script"><div class="title">No QR code received</div>I see you have equipment to return, and you haven’t received the QR code yet. I’ll take a look so we can get the correct return instructions sent.</div>
+          <div class="script"><div class="title">QR code not working</div>I see the QR code isn’t working for your equipment return. I’ll check the account and return options so we can get this sorted another way.</div>
+          <div class="script"><div class="title">Fee after return</div>I see there’s an equipment charge on the bill, and you advised the equipment was already returned. I’ll check the return status and billing details so we can confirm what happened.</div>
+        </div>
+        <div class="card">
+          <h3>Investigation fillers</h3>
+          <div class="script"><div class="title">Equipment list</div>I’m pulling up the equipment list on your account now so I can confirm exactly what needs to be returned.</div>
+          <div class="script"><div class="title">Recent order</div>I do see a recent order on the account. Let me review it because return instructions can change depending on whether this was a swap or full return.</div>
+          <div class="script"><div class="title">Avoid duplicate mailer</div>I’m checking if a return label or mailer is already on file so we do not duplicate anything.</div>
+        </div>
+        <div class="card">
+          <h3>Expectation setting</h3>
+          <div class="script"><div class="title">Return window</div>Once the return is processed, the equipment should be sent back within 30 days to avoid an unreturned equipment fee.</div>
+          <div class="script"><div class="title">Mailer</div>I’ve submitted the return mailer request. It should arrive within 5–7 business days, and the kit will include the return instructions.</div>
+          <div class="script"><div class="title">Credit not posted yet</div>I don’t want to promise a credit before the return is posted. I’ll check the tracking and account status first, then I’ll explain the next step clearly.</div>
+        </div>
+        <div class="card">
+          <h3>Closings</h3>
+          <div class="script"><div class="title">QR resent</div>To recap, I resent the UPS Store return information to the contact method on file. Please bring the equipment and QR code to The UPS Store so they can ship it back to Frontier.</div>
+          <div class="script"><div class="title">Escalated</div>To recap, I documented the return details and submitted this for review. The key item now is the return status update, and the account will be corrected once the return is validated.</div>
+        </div>
+      </div>
+      <div class="callout warn"><strong>FOCE alignment:</strong> Keep openings specific, human, and action-oriented. Avoid robotic greetings, overpromising, and asking for information before acknowledging the issue.</div>
+    </section>
+
+    <section class="panel" id="quickref">
+      <div class="section-head">
+        <h2>Quick Reference</h2>
+        <p>Fast lookup for the most common equipment return decisions.</p>
+      </div>
+      <div class="grid three">
+        <div class="card">
+          <h3>Tool paths</h3>
+          <span class="path">QR resend: Hub → Add Task → Send/Resend Communications → Resend UPS Store Info</span>
+          <span class="path">Return status: Hub → Add Task → Dropship Order History → 30 Days</span>
+          <span class="path">DPI status: Sub Inq → More Options → Returnable Equipment</span>
+          <span class="path">Mailer: SIMPL → Dropship Orders → New Order → Return</span>
+        </div>
+        <div class="card">
+          <h3>Do / Don’t</h3>
+          <table class="mini-table">
+            <tr><th>Do</th><th>Don’t</th></tr>
+            <tr><td>Verify fee first</td><td>Assume the charge exists</td></tr>
+            <tr><td>Check return status</td><td>Promise instant credit</td></tr>
+            <tr><td>Use QR first</td><td>Default to mailer</td></tr>
+            <tr><td>Escalate manual check-in</td><td>Tell agents to flag returned</td></tr>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Channel rules</h3>
+          <div class="pill-row">
+            <span class="pill green">Chat: written confirmation</span>
+            <span class="pill green">Chat: ticket/escalation path</span>
+            <span class="pill blue">Call: verbal recap</span>
+            <span class="pill blue">Call: follow call transfer process</span>
+            <span class="pill red">No unsupported transfer wording</span>
+          </div>
+        </div>
+      </div>
+      <div class="footer-note">Version 1.0 — Cleaned for Chat/Call toggles, QR/mailbox process accuracy, dispute handling, and project-file alignment.</div>
+    </section>
+  </main>
+
+<script>
+  const tabs = document.querySelectorAll('.tab');
+  const panels = document.querySelectorAll('.panel');
+  tabs.forEach(tab => tab.addEventListener('click', () => {
+    tabs.forEach(t => t.classList.remove('active'));
+    panels.forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(tab.dataset.tab).classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+  }));
+
+  const channelButtons = document.querySelectorAll('.channel-btn');
+  const notice = document.getElementById('modeNotice');
+  function setNotice(mode) {
+    notice.className = 'notice' + (mode === 'chat' ? ' chat' : mode === 'call' ? ' call' : '');
+    if (mode === 'chat') {
+      notice.innerHTML = '<span class="dot"></span><div><strong>Chat-focused view.</strong> Call-only notes are hidden. Use written confirmation, approved chat escalation/ticket paths, and avoid unsupported warm/cold transfer wording.</div>';
+    } else if (mode === 'call') {
+      notice.innerHTML = '<span class="dot"></span><div><strong>Call-focused view.</strong> Chat-only notes are hidden. Use verbal recap and follow the applicable call escalation or transfer process when required.</div>';
+    } else {
+      notice.innerHTML = '<span class="dot"></span><div><strong>All-channel view.</strong> Both chat and call notes are visible. Use the toggle above to focus the guide for one channel.</div>';
+    }
+  }
+  channelButtons.forEach(btn => btn.addEventListener('click', () => {
+    const mode = btn.dataset.channel;
+    channelButtons.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.body.classList.remove('view-all','view-chat','view-call');
+    document.body.classList.add('view-' + mode);
+    setNotice(mode);
+  }));
+</script>
+</body>
+</html>

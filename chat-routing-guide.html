@@ -1,0 +1,254 @@
+<h2 class="sr-only">Interactive Chat Routing Guide for Residential Account Services and Billing departments</h2>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans, Arial, sans-serif); }
+  .guide { padding: 1.5rem 0; max-width: 1100px; margin: 0 auto; }
+  .header { margin-bottom: 1rem; }
+  .header h1 { font-size: 22px; font-weight: 650; color: var(--color-text-primary, #111); margin-bottom: 4px; }
+  .header p { font-size: 13px; color: var(--color-text-secondary, #555); line-height: 1.5; }
+  .banner { margin: 12px 0 18px; padding: 12px 14px; border: 0.5px solid var(--color-border-info, #b8d8f5); background: var(--color-background-info, #eef7ff); color: var(--color-text-info, #174a73); border-radius: var(--border-radius-lg, 12px); font-size: 13px; line-height: 1.5; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 1.25rem; flex-wrap: wrap; }
+  .tab { padding: 7px 14px; font-size: 13px; border: 0.5px solid var(--color-border-secondary, #ddd); border-radius: var(--border-radius-md, 8px); cursor: pointer; background: var(--color-background-primary, #fff); color: var(--color-text-secondary, #555); transition: all 0.15s; }
+  .tab.active { background: var(--color-background-secondary, #f5f5f5); color: var(--color-text-primary, #111); border-color: var(--color-border-primary, #aaa); font-weight: 600; }
+  .tab:hover:not(.active) { background: var(--color-background-secondary, #f7f7f7); }
+  .search-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 1.25rem; border: 0.5px solid var(--color-border-secondary, #ddd); border-radius: var(--border-radius-md, 8px); padding: 8px 12px; background: var(--color-background-primary, #fff); }
+  .search-bar input { border: none; outline: none; font-size: 14px; flex: 1; background: transparent; color: var(--color-text-primary, #111); }
+  .search-icon { font-size: 14px; color: var(--color-text-tertiary, #888); }
+  .section-label { font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-tertiary, #777); margin-bottom: 8px; margin-top: 1.25rem; }
+  .rules-grid { display: flex; flex-direction: column; gap: 6px; }
+  .rule-card { border: 0.5px solid var(--color-border-tertiary, #e6e6e6); border-radius: var(--border-radius-lg, 12px); background: var(--color-background-primary, #fff); overflow: hidden; cursor: pointer; transition: border-color 0.15s; }
+  .rule-card:hover { border-color: var(--color-border-secondary, #ccc); }
+  .rule-card.expanded { border-color: var(--color-border-primary, #999); }
+  .rule-header { display: flex; align-items: center; gap: 10px; padding: 10px 14px; }
+  .badge { font-size: 11px; font-weight: 650; padding: 3px 8px; border-radius: var(--border-radius-md, 8px); white-space: nowrap; }
+  .badge-chat { background: #E6F1FB; color: #185FA5; }
+  .badge-refer { background: #FAEEDA; color: #854F0B; }
+  .badge-no { background: #F1EFE8; color: #5F5E5A; }
+  .badge-escalate { background: #FBEAEA; color: #9A2D2D; }
+  .rule-reason { font-size: 14px; color: var(--color-text-primary, #111); flex: 1; line-height: 1.35; }
+  .rule-dest { font-size: 12px; color: var(--color-text-secondary, #555); white-space: nowrap; }
+  .chevron { font-size: 12px; color: var(--color-text-tertiary, #888); transition: transform 0.2s; }
+  .chevron.open { transform: rotate(90deg); }
+  .rule-body { padding: 0 14px 12px 14px; border-top: 0.5px solid var(--color-border-tertiary, #e6e6e6); background: var(--color-background-secondary, #fafafa); display: none; }
+  .rule-body.show { display: block; }
+  .rule-body ul { margin: 10px 0 0 0; padding-left: 16px; }
+  .rule-body ul li { font-size: 13px; color: var(--color-text-secondary, #555); margin-bottom: 4px; line-height: 1.5; }
+  .rule-body .action-label { font-size: 11px; font-weight: 650; color: var(--color-text-tertiary, #777); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 10px; margin-bottom: 4px; }
+  .rule-body .action-text { font-size: 13px; color: var(--color-text-primary, #111); line-height: 1.5; }
+  .note { margin-top: 10px; padding: 8px 10px; background: #FAEEDA; border-radius: var(--border-radius-md, 8px); font-size: 12px; color: #854F0B; border-left: 2px solid #EF9F27; line-height: 1.45; }
+  .danger { margin-top: 10px; padding: 8px 10px; background: #FBEAEA; border-radius: var(--border-radius-md, 8px); font-size: 12px; color: #9A2D2D; border-left: 2px solid #D9534F; line-height: 1.45; }
+  .no-results { text-align: center; padding: 2rem; color: var(--color-text-tertiary, #777); font-size: 14px; }
+  .kore-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+  .kore-table th { text-align: left; padding: 7px 8px; font-weight: 650; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-tertiary, #777); border-bottom: 0.5px solid var(--color-border-tertiary, #e6e6e6); }
+  .kore-table td { padding: 7px 8px; border-bottom: 0.5px solid var(--color-border-tertiary, #e6e6e6); color: var(--color-text-secondary, #555); vertical-align: top; line-height: 1.4; }
+  .kore-table tr:last-child td { border-bottom: none; }
+  .kore-table .dest { color: var(--color-text-primary, #111); font-weight: 650; }
+  .tip-bar { display: flex; align-items: flex-start; gap: 8px; background: var(--color-background-info, #eef7ff); border-radius: var(--border-radius-md, 8px); padding: 10px 12px; font-size: 13px; color: var(--color-text-info, #174a73); margin-top: 1rem; border: 0.5px solid var(--color-border-info, #b8d8f5); line-height: 1.5; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .script-box { margin-top: 8px; padding: 10px 12px; border: 0.5px solid var(--color-border-tertiary, #e6e6e6); border-radius: var(--border-radius-md, 8px); background: var(--color-background-primary, #fff); font-size: 13px; color: var(--color-text-primary, #111); line-height: 1.5; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px; }
+</style>
+
+<div class="guide">
+  <div class="header">
+    <h1>Chat routing guide</h1>
+    <p>Residential · Account Services · Billing — chat-only decision guide for in-lane handling, Kore chat transfer, referral, and no-transfer scenarios.</p>
+  </div>
+
+  <div class="banner">
+    <strong>Chat-only rule:</strong> Do not use call language, warm transfer, cold transfer, Hub Phone, Avaya, conference, or “stay on the line” instructions. For chat, the available actions are: handle in-lane, transfer to an available Kore chat queue, refer/send the customer to the correct channel when no chat queue applies, escalate through the approved chat path, or no transfer.
+  </div>
+
+  <div class="tabs" id="mainTabs">
+    <div class="tab active" onclick="switchTab('rules')">Decision rules</div>
+    <div class="tab" onclick="switchTab('matrix')">Kore chat matrix</div>
+    <div class="tab" onclick="switchTab('loyalty')">Loyalty</div>
+    <div class="tab" onclick="switchTab('collections')">Collections</div>
+    <div class="tab" onclick="switchTab('verizon')">Verizon</div>
+    <div class="tab" onclick="switchTab('scripts')">Chat scripts</div>
+  </div>
+
+  <div id="tab-rules" class="tab-panel active">
+    <div class="search-bar">
+      <span class="search-icon">&#9906;</span>
+      <input type="text" id="searchInput" placeholder="Search by issue, destination, or keyword..." oninput="filterRules()">
+    </div>
+    <div class="section-label">Routing scenarios</div>
+    <div class="rules-grid" id="rulesGrid"></div>
+    <div class="no-results" id="noResults" style="display:none;">No matching rules found.</div>
+  </div>
+
+  <div id="tab-matrix" class="tab-panel">
+    <div class="tip-bar">Use Kore chat transfer only when the destination queue is available. If the needed queue does not appear, do not force a wrong transfer; provide the correct referral or next step.</div>
+    <div class="section-label">Kore chat transfer matrix</div>
+    <table class="kore-table">
+      <tr><th>Customer type</th><th>Network / scenario</th><th class="dest">Destination</th><th>Kore queue</th></tr>
+      <tr><td>Business</td><td>All</td><td class="dest">Business support</td><td>Commercial_Business</td></tr>
+      <tr><td>Residential</td><td>Account Services need</td><td class="dest">Account Services</td><td>Residential_Service</td></tr>
+      <tr><td>Residential</td><td>New service / sales need</td><td class="dest">Sales</td><td>Residential_Sales</td></tr>
+      <tr><td>Business or Residential</td><td>Payment arrangement / Collections-owned need</td><td class="dest">Collections</td><td>Collections_Payment_Arrangements</td></tr>
+      <tr><td>Business or Residential</td><td>Copper Voice / POTS repair</td><td class="dest">Technical Support</td><td>TSO_POTS_Repair</td></tr>
+      <tr><td>Business or Residential</td><td>Copper Internet / HSI repair</td><td class="dest">Technical Support</td><td>TSO_Tech_Support</td></tr>
+      <tr><td>Business or Residential</td><td>Dial-up Internet</td><td class="dest">Technical Support</td><td>TSO_DSL_Dialup_Customer</td></tr>
+      <tr><td>Business or Residential</td><td>5G Internet support</td><td class="dest">Technical Support</td><td>TS_5GigLightningSupport</td></tr>
+      <tr><td>Business or Residential</td><td>Fiber repair</td><td class="dest">Technical Support</td><td>TSO_Fiber</td></tr>
+      <tr><td>Business or Residential</td><td>Vantage Fiber repair</td><td class="dest">Technical Support</td><td>TSO_V_Fiber</td></tr>
+    </table>
+
+    <div class="section-label">Chat transfer steps</div>
+    <div class="rules-grid">
+      <div class="rule-card" style="cursor:default;"><div class="rule-header"><span class="badge badge-chat">1</span><span class="rule-reason">Validate the issue and confirm it cannot be completed in Account Services.</span></div></div>
+      <div class="rule-card" style="cursor:default;"><div class="rule-header"><span class="badge badge-chat">2</span><span class="rule-reason">Check the Customer Journey Bar / Hub / SIMPL for service type and account status.</span></div></div>
+      <div class="rule-card" style="cursor:default;"><div class="rule-header"><span class="badge badge-chat">3</span><span class="rule-reason">Tell the customer the specific chat department they are being transferred to.</span></div></div>
+      <div class="rule-card" style="cursor:default;"><div class="rule-header"><span class="badge badge-chat">4</span><span class="rule-reason">In Kore, use the Live Interaction tab, select Transfer, choose the correct open queue, then complete the transfer.</span></div></div>
+      <div class="rule-card" style="cursor:default;"><div class="rule-header"><span class="badge badge-chat">5</span><span class="rule-reason">If the correct queue is not available, do not select a similar-but-wrong queue. Provide the approved referral or next step.</span></div></div>
+    </div>
+  </div>
+
+  <div id="tab-loyalty" class="tab-panel">
+    <div class="tip-bar">For chat: agents cannot transfer directly to Loyalty / Retention. When the scenario is Loyalty-owned, refer the customer to <strong>800-921-8101</strong> and tell them to say <strong>“Cancel Service”</strong> on the IVR. Do not quote or hint at loyalty-only offers.</div>
+    <div class="section-label">Refer to Loyalty / Retention when</div>
+    <div class="rules-grid">
+      <div class="rule-card" onclick="toggleCard(this)"><div class="rule-header"><span class="badge badge-refer">Refer</span><span class="rule-reason">Customer clearly wants to cancel or disconnect a core product</span><span class="rule-dest">Loyalty / Retention</span><span class="chevron">&#9654;</span></div><div class="rule-body"><div class="action-text">Ask enough discovery to confirm intent, acknowledge the request, document the reason, and provide the Loyalty referral path: <strong>800-921-8101</strong>, say <strong>“Cancel Service”</strong> on the IVR.</div><div class="danger">Do not promise, quote, or hint at retention offers. Do not attempt an in-chat transfer to Loyalty.</div></div></div>
+      <div class="rule-card" onclick="toggleCard(this)"><div class="rule-header"><span class="badge badge-refer">Refer</span><span class="rule-reason">Customer wants to downgrade because they may leave, cost is the issue, or service is at risk</span><span class="rule-dest">Loyalty / Retention</span><span class="chevron">&#9654;</span></div><div class="rule-body"><div class="action-text">Clarify whether this is a save/churn scenario. If yes, refer to Loyalty: <strong>800-921-8101</strong>, say <strong>“Cancel Service”</strong>. If it is only a billing explanation or product change Account Services can complete, handle in-lane.</div></div></div>
+      <div class="rule-card" onclick="toggleCard(this)"><div class="rule-header"><span class="badge badge-refer">Refer</span><span class="rule-reason">Port-out planning, customer switching providers, price guarantee inquiry without active guarantee, or core-service mover/save scenario</span><span class="rule-dest">Loyalty / Retention</span><span class="chevron">&#9654;</span></div><div class="rule-body"><div class="action-text">Treat as retention-owned when there is clear save intent or a Loyalty-specific scenario. Ask discovery first, document the reason, then provide the Loyalty referral path: <strong>800-921-8101</strong>, say <strong>“Cancel Service”</strong>.</div></div></div>
+      <div class="rule-card" onclick="toggleCard(this)"><div class="rule-header"><span class="badge badge-no">No transfer</span><span class="rule-reason">Customer only asks why the bill changed, needs a credit/refund status, final bill explanation, equipment return, name change, or non-core add-on removal</span><span class="rule-dest">Account Services</span><span class="chevron">&#9654;</span></div><div class="rule-body"><div class="action-text">Handle the process in-lane. Do not refer to Loyalty unless the customer expresses cancellation, downgrade, switching, or another approved retention-owned scenario.</div></div></div>
+    </div>
+  </div>
+
+  <div id="tab-collections" class="tab-panel">
+    <div class="tip-bar">A balance alone is not a transfer reason. Route to Collections only when the customer need is Collections-owned.</div>
+    <div class="section-label">Collections routing</div>
+    <div class="rules-grid">
+      <div class="rule-card" onclick="toggleCard(this)"><div class="rule-header"><span class="badge badge-no">No transfer</span><span class="rule-reason">Customer can pay in full using approved payment options</span><span class="rule-dest">Handle in chat</span><span class="chevron">&#9654;</span></div><div class="rule-body"><div class="action-text">Guide the customer through approved payment options and document the interaction. No Collections transfer is needed just because the account has a balance.</div></div></div>
+      <div class="rule-card" onclick="toggleCard(this)"><div class="rule-header"><span class="badge badge-chat">Chat transfer</span><span class="rule-reason">Payment arrangement / DPA / PYX help</span><span class="rule-dest">Collections</span><span class="chevron">&#9654;</span></div><div class="rule-body"><div class="action-label">Required check</div><div class="action-text">First check for a Reminder Notice (REM). If REM is present, continue routing. If no REM is present, do not transfer for a payment arrangement yet.</div><div class="action-label">Route</div><div class="action-text">PYX request, no active DPA, or request to edit an active DPA → transfer to Collections_Payment_Arrangements if available. Resolve any Account Services-owned billing dispute first when applicable.</div><div class="note">Do not use warm/cold language for chat. This is a chat transfer only when the Collections queue is available.</div></div></div>
+      <div class="rule-card" onclick="toggleCard(this)"><div class="rule-header"><span class="badge badge-no">No transfer yet</span><span class="rule-reason">No Reminder Notice (REM) on account</span><span class="rule-dest">Handle in chat</span><span class="chevron">&#9654;</span></div><div class="rule-body"><div class="action-text">If no REM is present, a payment extension is not available yet. Explain that the Reminder Notice is the notice that sets the final payment date before suspension. Advise the customer to chat back or call 1-800-921-8105 once they receive the notice if they cannot pay by the due date.</div><div class="note">Use this only when the account check confirms no REM. Do not imply the service is at risk if no reminder notice has been sent.</div></div></div>
+      <div class="rule-card" onclick="toggleCard(this)"><div class="rule-header"><span class="badge badge-no">Review only</span><span class="rule-reason">Active DPA already exists and customer only needs details</span><span class="rule-dest">Handle in chat</span><span class="chevron">&#9654;</span></div><div class="rule-body"><div class="action-text">Review the current DPA details in the billing snapshot / collections details: due date, amount, interaction date, and description. If the customer accepts the information, no transfer is needed.</div><div class="note">If the customer wants the active DPA changed, route to Collections_Payment_Arrangements if available.</div></div></div>
+      <div class="rule-card" onclick="toggleCard(this)"><div class="rule-header"><span class="badge badge-chat">Chat transfer</span><span class="rule-reason">Bankruptcy, verification call, emergency reconnect, high toll / PPV, or payment extension deleted</span><span class="rule-dest">Collections</span><span class="chevron">&#9654;</span></div><div class="rule-body"><div class="action-text">These are Collections-owned routes when treatment/payment ownership applies. Validate the account status, answer any AS-owned bill questions first when required, then transfer to Collections_Payment_Arrangements if available.</div></div></div>
+      <div class="rule-card" onclick="toggleCard(this)"><div class="rule-header"><span class="badge badge-no">No transfer</span><span class="rule-reason">Billing dispute, late fee question, convenience fee concern, refund/credit review, or balance transfer</span><span class="rule-dest">Account Services</span><span class="chevron">&#9654;</span></div><div class="rule-body"><div class="action-text">Handle the Account Services-owned issue first. Do not transfer just because there is a balance or collections status. If the dispute is resolved and the customer still cannot pay in full, then route to Collections.</div></div></div>
+      <div class="rule-card" onclick="toggleCard(this)"><div class="rule-header"><span class="badge badge-refer">Refer</span><span class="rule-reason">Outside Collection Agency owns the account</span><span class="rule-dest">OCA path</span><span class="chevron">&#9654;</span></div><div class="rule-body"><div class="action-text">Follow the OCA process and provide the correct OCA contact information. Do not route as a normal Collections chat transfer when OCA ownership changes the path.</div></div></div>
+    </div>
+  </div>
+
+  <div id="tab-verizon" class="tab-panel">
+    <div class="tip-bar">For chat, Verizon handling should be framed as referral or approved next step unless a supported chat transfer path exists. Do not use warm/cold transfer wording.</div>
+    <div class="section-label">Verizon routing / referral rules</div>
+    <div class="rules-grid">
+      <div class="rule-card" onclick="toggleCard(this)"><div class="rule-header"><span class="badge badge-refer">Refer</span><span class="rule-reason">Customer is interested in Verizon Mobile or 5G Home Internet</span><span class="rule-dest">Verizon referral</span><span class="chevron">&#9654;</span></div><div class="rule-body"><div class="action-text">Confirm interest and use the approved Verizon referral path. Explain that a Verizon specialist can review options, eligibility, and next steps.</div><div class="note">Do not say the customer is transferring Frontier service to Verizon unless that is actually the process. Keep the language accurate: referral / specialist review / Verizon options.</div></div></div>
+      <div class="rule-card" onclick="toggleCard(this)"><div class="rule-header"><span class="badge badge-refer">Refer</span><span class="rule-reason">Existing Verizon Mobile / 5G / FiOS customer needs Verizon billing or tech support</span><span class="rule-dest">Verizon support</span><span class="chevron">&#9654;</span></div><div class="rule-body"><div class="action-text">Provide the correct Verizon support path or number if the customer asks. Do not force an in-chat transfer to a Frontier queue that does not own Verizon support.</div></div></div>
+      <div class="rule-card" onclick="toggleCard(this)"><div class="rule-header"><span class="badge badge-no">No transfer</span><span class="rule-reason">Customer is not eligible for Mobile + Home Discount or 6 Months On Us</span><span class="rule-dest">Set expectations</span><span class="chevron">&#9654;</span></div><div class="rule-body"><div class="action-text">Explain the eligibility gap clearly. You may still offer a general Verizon referral for available Verizon options, but do not present the unavailable Frontier discount/promo as applicable.</div><ul><li>Mobile + Home Discount requires eligible Frontier Fiber Internet and eligible Verizon Mobile service.</li><li>Frontier Fiber Internet must meet the current minimum internet MRC requirement before qualifying credits are applied.</li><li>Copper, DSL, DTV, HOA/Bulk, business, and other excluded account types do not qualify.</li><li>Discount is not immediate; it can take 1–2 billing cycles after successful linking.</li></ul></div></div>
+    </div>
+
+    <div class="section-label">Verizon direct numbers if requested</div>
+    <table class="kore-table">
+      <tr><th>Need</th><th>Number</th></tr>
+      <tr><td>Mobile Sales</td><td>800.256.4646</td></tr>
+      <tr><td>Mobile Customer Service</td><td>800.922.0204</td></tr>
+      <tr><td>FiOS Home Internet</td><td>800.837.4966</td></tr>
+      <tr><td>SMB</td><td>800.368.9441</td></tr>
+    </table>
+  </div>
+
+  <div id="tab-scripts" class="tab-panel">
+    <div class="tip-bar">Use short, direct chat wording. Tell the customer what is happening and why. Avoid “line,” “call,” “warm,” “cold,” “conference,” or “hold while I transfer the call.”</div>
+    <div class="section-label">Approved chat wording</div>
+    <div class="grid-2">
+      <div class="script-box"><strong>In-chat transfer:</strong><br>I’ll get you to our [department] chat team so they can help with [reason].</div>
+      <div class="script-box"><strong>No transfer / handle in-lane:</strong><br>I can help with that here. Let me review the account and explain what changed.</div>
+      <div class="script-box"><strong>Queue unavailable:</strong><br>That team is not available for chat right now. The correct next step is [approved referral / contact path].</div>
+      <div class="script-box"><strong>Verizon referral:</strong><br>I can send a referral so a Verizon specialist can review available mobile or 5G Home Internet options with you.</div>
+      <div class="script-box"><strong>Collections / payment arrangement:</strong><br>I’m checking whether a Reminder Notice is on the account, since that determines if a payment extension or arrangement can be reviewed. If it is available, I’ll transfer you to our Collections chat team for the payment arrangement options.</div>
+      <div class="script-box"><strong>No REM found:</strong><br>A payment extension is not available yet because no Reminder Notice has been issued on the account. Once you receive that notice, if you cannot pay by the due date, you can chat back or call 1-800-921-8105 to request an extension.</div>
+      <div class="script-box"><strong>Loyalty referral:</strong><br>Since you’re considering canceling or reducing service, the correct team is Loyalty. For chat, I’m not able to transfer directly to them. Please call <strong>800-921-8101</strong> and say <strong>“Cancel Service”</strong> on the IVR.</div>
+    </div>
+
+    <div class="section-label">Do not use in chat</div>
+    <div class="rules-grid">
+      <div class="rule-card" style="cursor:default;"><div class="rule-header"><span class="badge badge-escalate">Avoid</span><span class="rule-reason">“I’ll warm transfer you.” / “I’ll cold transfer you.”</span></div></div>
+      <div class="rule-card" style="cursor:default;"><div class="rule-header"><span class="badge badge-escalate">Avoid</span><span class="rule-reason">“Stay on the line.” / “I’ll connect the call.” / “Hub Phone.” / “Avaya.”</span></div></div>
+      <div class="rule-card" style="cursor:default;"><div class="rule-header"><span class="badge badge-escalate">Avoid</span><span class="rule-reason">Transferring to a similar queue just because the correct queue is unavailable.</span></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const rules = [
+  { type: "no", reason: "General billing question / bill increase / charge explanation", dest: "Handle in chat", details: "Billing questions should stay with Account Services unless the customer has a payment-arrangement need or clear churn intent.", action: "Review the statement, explain the charge, verify account status, and set expectations.", tags: ["billing","bill","charge","price","increase","statement"] },
+  { type: "no", reason: "Customer can pay in full", dest: "Handle in chat", details: "If the customer can pay the full balance through approved payment options, do not transfer to Collections just because a balance exists.", action: "Guide payment option and document the account.", tags: ["payment","pay in full","pif","balance"] },
+  { type: "chat", reason: "Payment arrangement / DPA / PYX needed", dest: "Collections", details: "Check for REM first. If REM is present and the customer needs PYX, has no active DPA, or wants to edit an active DPA, route to Collections.", action: "Resolve any Account Services-owned dispute first, then transfer to Collections_Payment_Arrangements if available.", tags: ["collections","payment arrangement","dpa","pyx","past due","cannot pay","rem"] },
+  { type: "no", reason: "No REM for payment extension", dest: "Handle in chat", details: "If no Reminder Notice is present, payment extension is not available yet.", action: "Explain when the customer can request an extension and provide 1-800-921-8105 as the follow-up option.", tags: ["rem","payment extension","pyx","no rem"] },
+  { type: "no", reason: "Active DPA review only", dest: "Handle in chat", details: "If an active DPA exists and the customer only needs the due date or amount, review the current DPA details in chat.", action: "Transfer to Collections only if the customer requests an edit/change to the active DPA.", tags: ["dpa","active dpa","payment arrangement"] },
+  { type: "chat", reason: "Bankruptcy / verification call / emergency reconnect / high toll", dest: "Collections", details: "These scenarios are Collections-owned when treatment or payment ownership applies.", action: "Validate the status, resolve any AS-owned bill question first, then transfer to Collections_Payment_Arrangements if available.", tags: ["bankruptcy","verification","emergency reconnect","high toll","ppv","collections"] },
+  { type: "no", reason: "Billing dispute or late/convenience fee question", dest: "Handle in chat", details: "Account Services should resolve billing disputes, late fee reviews, convenience-fee education, refund status, balance transfer, and simple bill questions before any Collections routing.", action: "Handle the bill issue first. If resolved and customer still cannot pay in full, route to Collections.", tags: ["billing dispute","late fee","convenience fee","refund","balance transfer"] },
+  { type: "refer", reason: "Outside Collection Agency owns the account", dest: "OCA path", details: "OCA ownership changes the handling path and should not be treated as a normal Collections chat transfer.", action: "Follow OCA process and provide correct OCA contact information when applicable.", tags: ["oca","outside collection agency","written off"] },
+  { type: "refer", reason: "Customer wants to cancel or disconnect core service", dest: "Loyalty / Retention", details: "Clear cancellation or disconnect intent is a retention scenario. Chat agents cannot transfer directly to Loyalty.", action: "Confirm intent, document reason, avoid quoting loyalty offers, and refer the customer to 800-921-8101. Tell them to say ‘Cancel Service’ on the IVR.", note: "Do not quote or hint at loyalty-only offers. Do not attempt an in-chat Loyalty transfer.", tags: ["cancel","disconnect","loyalty","retention","switch"] },
+  { type: "refer", reason: "Customer wants to downgrade due to churn risk", dest: "Loyalty / Retention", details: "Downgrade is Loyalty-owned when tied to leaving, affordability, or save intent. Chat agents cannot transfer directly to Loyalty.", action: "Clarify whether this is churn/save intent. If yes, refer to 800-921-8101 and tell the customer to say ‘Cancel Service’ on the IVR. If it is a simple product change Account Services can complete, handle in-lane.", tags: ["downgrade","reduce","loyalty","retention","too expensive"] },
+  { type: "refer", reason: "Port-out / switching provider / price guarantee without active guarantee", dest: "Loyalty / Retention", details: "These are approved retention-owned triggers when the customer is planning to leave or requesting Loyalty-owned pricing/save handling. Chat agents cannot transfer directly to Loyalty.", action: "Ask discovery, avoid quoting Loyalty offers, document the reason, then refer to 800-921-8101 and tell the customer to say ‘Cancel Service’ on the IVR.", tags: ["port out","switching","competitor","price guarantee","loyalty"] },
+  { type: "no", reason: "Equipment return, final bill, credit/refund, name change, or non-core add-on", dest: "Handle in chat", details: "These are not automatic Loyalty transfers unless paired with a clear approved retention trigger.", action: "Follow the applicable Account Services process flow.", tags: ["equipment","final bill","refund","credit","name change","youtube tv","netflix","frontier secure"] },
+  { type: "chat", reason: "Repair / technical support needed after basic validation", dest: "TSO chat queue", details: "Technical issues should be routed by network type only after Account Services completes required validation/basic troubleshooting where applicable.", action: "Check service type in Customer Journey Bar / Hub / SIMPL and transfer to the correct open TSO chat queue.", tags: ["repair","technical","tso","fiber","copper","pots","5g","internet"] },
+  { type: "chat", reason: "Business account reaches Residential chat", dest: "Commercial_Business", details: "Business accounts should not be handled as Residential Account Services when business routing applies.", action: "Inform the customer and transfer to Commercial_Business if available.", tags: ["business","commercial","misrouted"] },
+  { type: "refer", reason: "Verizon Mobile / 5G Home Internet interest", dest: "Verizon referral", details: "Verizon sales interest should be handled through the approved referral or supported Verizon path for chat, not call-transfer terminology.", action: "Confirm interest and submit/send the approved referral or next step.", note: "Do not say the Frontier service is being transferred to Verizon unless that is the actual process.", tags: ["verizon","mobile","5g","referral","sales"] },
+  { type: "refer", reason: "Existing Verizon customer needs Verizon billing or tech support", dest: "Verizon support", details: "Frontier chat should not own Verizon billing or tech support for existing Verizon products unless an approved chat route exists.", action: "Provide the correct Verizon support path or number if requested.", tags: ["verizon","support","fios","mobile","5g"] },
+  { type: "no", reason: "Mobile + Home Discount or 6 Months On Us does not apply", dest: "Set expectations", details: "If the customer is ineligible, do not position the unavailable discount/promo as applicable.", action: "Explain the eligibility gap. Offer general Verizon referral only if appropriate and clearly separate it from the unavailable promo.", tags: ["discount","mobile home","6 months","eligibility","verizon"] },
+  { type: "escalate", reason: "Customer asks for supervisor / escalation", dest: "Approved escalation path", details: "Escalation handling depends on the approved chat process and queue availability.", action: "Acknowledge the request, follow chat escalation procedure, and avoid call-only transfer language.", tags: ["supervisor","manager","escalation"] }
+];
+
+const typeLabel = { chat: "Chat transfer", refer: "Refer", no: "No transfer", escalate: "Escalate" };
+const typeClass = { chat: "badge-chat", refer: "badge-refer", no: "badge-no", escalate: "badge-escalate" };
+
+function renderRules(list) {
+  const grid = document.getElementById('rulesGrid');
+  const noR = document.getElementById('noResults');
+  if (!list.length) { grid.innerHTML = ''; noR.style.display='block'; return; }
+  noR.style.display = 'none';
+  grid.innerHTML = list.map((r) => `
+    <div class="rule-card" onclick="toggleCard(this)">
+      <div class="rule-header">
+        <span class="badge ${typeClass[r.type]}">${typeLabel[r.type]}</span>
+        <span class="rule-reason">${r.reason}</span>
+        <span class="rule-dest">${r.dest}</span>
+        <span class="chevron">&#9654;</span>
+      </div>
+      <div class="rule-body">
+        <div class="action-label">Decision logic</div>
+        <div class="action-text">${r.details}</div>
+        <div class="action-label" style="margin-top:8px;">Chat action</div>
+        <div class="action-text">${r.action}</div>
+        ${r.note ? `<div class="note">${r.note}</div>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterRules() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  if (!q) { renderRules(rules); return; }
+  const filtered = rules.filter(r =>
+    r.reason.toLowerCase().includes(q) ||
+    r.dest.toLowerCase().includes(q) ||
+    r.details.toLowerCase().includes(q) ||
+    r.action.toLowerCase().includes(q) ||
+    (r.tags && r.tags.some(t => t.includes(q)))
+  );
+  renderRules(filtered);
+}
+
+function toggleCard(card) {
+  const body = card.querySelector('.rule-body');
+  const chev = card.querySelector('.chevron');
+  if (!body) return;
+  const open = body.classList.contains('show');
+  body.classList.toggle('show', !open);
+  if (chev) chev.classList.toggle('open', !open);
+  card.classList.toggle('expanded', !open);
+}
+
+function switchTab(name) {
+  const tabs = ['rules','matrix','loyalty','collections','verizon','scripts'];
+  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', tabs[i] === name));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
+}
+
+renderRules(rules);
+</script>
